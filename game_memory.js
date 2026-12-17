@@ -12,7 +12,6 @@ let memoryFlipped = [];
 let memoryLocked = false;
 let memoryScores = [];
 let memoryCurrentPlayer = 0;
-let memoryHandCards = [];
 let lastMemorySettings = {};
 
 // タッチスクロール用
@@ -68,7 +67,6 @@ function initMemoryGame() {
   memoryCards = shuffle(pairs).map((c, idx) => ({ ...c, idx, flipped: false, matched: false }));
 
   memoryScores = Array(memoryPlayers).fill(0);
-  memoryHandCards = Array(memoryPlayers).fill(null);
   memoryFlipped = [];
   memoryLocked = false;
   memoryCurrentPlayer = 0;
@@ -97,11 +95,16 @@ function buildMemoryHeader(containerId) {
     area.id = `player-area-${p}`;
     area.innerHTML = `
       <div class="player-badge ${p === memoryCurrentPlayer ? 'active' : ''}" id="player-badge-${p}">Player ${p+1}</div>
-      <div class="player-hand" id="player-hand-${p}"></div>
+      <div class="player-hand" id="player-hand-${p}">${handPileHtml(p)}</div>
       <div class="player-score" id="player-score-${p}">${memoryScores[p]}</div>
     `;
     header.appendChild(area);
   }
+}
+
+// 1組でも取っていたら、手札の枠に裏向きのカードの山を置く
+function handPileHtml(p) {
+  return memoryScores[p] > 0 ? '<div class="hand-pile"></div>' : '';
 }
 
 function updateMemoryHeader() {
@@ -114,17 +117,7 @@ function updateMemoryHeader() {
     if (score) score.textContent = memoryScores[p];
 
     const hand = document.getElementById(`player-hand-${p}`);
-    if (hand) {
-      hand.innerHTML = '';
-      if (memoryHandCards[p]) {
-        const c = memoryHandCards[p];
-        const card = document.createElement('div');
-        card.className = 'hand-card';
-        card.style.background = CATEGORY_COLORS[c.el.category] || '#eee';
-        card.textContent = c.text;
-        hand.appendChild(card);
-      }
-    }
+    if (hand) hand.innerHTML = handPileHtml(p);
   }
 }
 
@@ -199,10 +192,6 @@ function onCardClick(idx) {
   flipCard(idx, true);
   playCardSound();
 
-  // 手札エリアに表示
-  memoryHandCards[memoryCurrentPlayer] = card;
-  updateMemoryHeader();
-
   if (memoryFlipped.length === 2) {
     memoryLocked = true;
     setTimeout(() => checkMemoryMatch(), 2000);
@@ -227,7 +216,6 @@ function checkMemoryMatch() {
     c1.matched = true;
     c2.matched = true;
     memoryScores[memoryCurrentPlayer] += 2;
-    memoryHandCards[memoryCurrentPlayer] = null;
 
     // カードを手札エリアへシュッと飛ばす
     flyCardsToHand(i1, i2, memoryCurrentPlayer);
@@ -248,7 +236,6 @@ function checkMemoryMatch() {
     });
     playCardSound();
     memoryFlipped = [];
-    memoryHandCards[memoryCurrentPlayer] = null;
 
     // ターン交代
     memoryCurrentPlayer = (memoryCurrentPlayer + 1) % memoryPlayers;

@@ -1,4 +1,4 @@
-const CACHE = 'genso-v4';
+const CACHE = 'genso-v5';
 
 const CORE_ASSETS = [
   './',

@@ -468,17 +468,14 @@ body {
   color: #aaa;
   position: relative;
 }
-.hand-card {
-  width: 60px;
-  height: 70px;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.8rem;
-  font-weight: 700;
-  border: 1.5px solid rgba(0,0,0,0.2);
+/* 取ったカードの山（裏向き） */
+.hand-pile {
+  position: absolute;
+  inset: -2px; /* 枠の点線（2px）ごと覆って隠す */
+  border-radius: 10px;
+  background: #888;
+  border: 1.5px solid rgba(0,0,0,0.15);
+  box-shadow: 2px 2px 0 #aaa, 4px 4px 0 #999;
 }
 .player-score {
   font-size: 1rem;
